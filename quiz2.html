@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار المصطلحات - الفصول 3 و4 و5</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --card: #1a2235;
+    --border: #2a3a55;
+    --accent: #a78bfa;
+    --accent2: #f472b6;
+    --gold: #fbbf24;
+    --green: #34d399;
+    --red: #f87171;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+  }
+  body { font-family: 'Tajawal', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; direction: rtl; }
+
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #2d1b4e 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 24px 32px;
+    text-align: center;
+    position: relative;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% -20%, rgba(167,139,250,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .subtitle { color: var(--accent); font-size: 13px; letter-spacing: 2px; margin-bottom: 6px; }
+  h1 { font-size: clamp(20px, 4vw, 32px); font-weight: 800; }
+  .chapter-badge {
+    display: inline-block;
+    background: rgba(167,139,250,0.15);
+    border: 1px solid rgba(167,139,250,0.4);
+    color: var(--accent);
+    font-size: 12px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-top: 10px;
+  }
+
+  .progress-bar-wrap {
+    background: var(--surface);
+    padding: 14px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .progress-track { flex: 1; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .progress-label { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .score-badge {
+    background: rgba(251,191,36,0.15);
+    border: 1px solid rgba(251,191,36,0.4);
+    color: var(--gold);
+    font-size: 13px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .container { max-width: 780px; margin: 0 auto; padding: 28px 18px 80px; }
+
+  .overview { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 24px; }
+  .ov-dot {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .ov-dot.active  { border-color: var(--accent); color: var(--accent); }
+  .ov-dot.correct { border-color: var(--green); background: rgba(52,211,153,0.15); color: var(--green); }
+  .ov-dot.wrong   { border-color: var(--red);   background: rgba(248,113,113,0.15); color: var(--red); }
+
+  .quiz-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+  .q-number { font-size: 11px; color: var(--accent); letter-spacing: 1px; margin-bottom: 10px; }
+  .chapter-tag {
+    display: inline-block;
+    background: rgba(244,114,182,0.12);
+    border: 1px solid rgba(244,114,182,0.3);
+    color: var(--accent2);
+    font-size: 11px;
+    padding: 2px 10px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+  .definition-box {
+    background: rgba(167,139,250,0.07);
+    border: 1px solid rgba(167,139,250,0.2);
+    border-radius: 10px;
+    padding: 16px 18px;
+    font-size: 15px;
+    line-height: 1.85;
+    margin-bottom: 20px;
+  }
+
+  .input-label { font-size: 13px; color: var(--muted); margin-bottom: 7px; }
+  .answer-input {
+    width: 100%;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 16px;
+    color: var(--text);
+    direction: rtl;
+    text-align: right;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .answer-input:focus { border-color: var(--accent); }
+  .answer-input.correct { border-color: var(--green); background: rgba(52,211,153,0.07); }
+  .answer-input.wrong   { border-color: var(--red);   background: rgba(248,113,113,0.07); }
+
+  .check-btn {
+    width: 100%;
+    margin-top: 13px;
+    padding: 13px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .check-btn:hover { opacity: 0.9; }
+  .check-btn:active { transform: scale(0.98); }
+  .check-btn:disabled { opacity: 0.4; cursor: default; }
+
+  .feedback {
+    margin-top: 12px;
+    padding: 11px 15px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+  .feedback.correct { background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.3); color: var(--green); display: flex; }
+  .feedback.wrong   { background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.3); color: var(--red);   display: flex; }
+
+  .nav-row { display: flex; gap: 10px; margin-top: 18px; }
+  .nav-btn {
+    flex: 1;
+    padding: 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .nav-btn:hover { background: var(--card); border-color: var(--accent); color: var(--accent); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+  /* Results */
+  .results-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px 28px;
+    text-align: center;
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+  .trophy { font-size: 54px; margin-bottom: 14px; }
+  .results-title { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+  .results-sub { color: var(--muted); margin-bottom: 24px; font-size: 14px; }
+  .big-score {
+    font-size: 60px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--gold), #f97316);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .score-out-of { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+  .stats-row { display: flex; gap: 14px; justify-content: center; margin-bottom: 28px; flex-wrap: wrap; }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 22px;
+    min-width: 110px;
+  }
+  .stat-val { font-size: 26px; font-weight: 800; }
+  .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .stat-box.g .stat-val { color: var(--green); }
+  .stat-box.r .stat-val { color: var(--red); }
+
+  .retry-btn {
+    padding: 13px 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .retry-btn:hover { opacity: 0.88; }
+
+  @media (max-width: 500px) {
+    .quiz-card { padding: 18px 14px; }
+    .definition-box { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="subtitle">اختبار المصطلحات</div>
+  <h1>عيوب البلورات والخصائص الفيزيائية</h1>
+  <div class="chapter-badge">الفصول الثالث والرابع والخامس</div>
+</header>
+
+<div class="progress-bar-wrap">
+  <span class="progress-label" id="qLabel">السؤال 1 من 42</span>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <span class="score-badge" id="scoreBadge">النقاط: 0</span>
+</div>
+
+<div class="container">
+  <div class="overview" id="overview"></div>
+
+  <div class="quiz-card" id="quizCard">
+    <div class="q-number" id="qNumber">السؤال ١</div>
+    <div class="chapter-tag" id="chapterTag"></div>
+    <div class="definition-box" id="defBox"></div>
+    <div class="input-label">اكتب المصطلح المناسب:</div>
+    <input class="answer-input" id="answerInput" type="text" placeholder="اكتب المصطلح هنا..." autocomplete="off" />
+    <button class="check-btn" id="checkBtn" onclick="checkAnswer()">تحقق من الإجابة ✓</button>
+    <div class="feedback" id="feedback"></div>
+    <div class="nav-row">
+      <button class="nav-btn" id="prevBtn" onclick="goTo(currentQ - 1)">→ السابق</button>
+      <button class="nav-btn" id="nextBtn" onclick="goNext()">التالي ←</button>
+    </div>
+  </div>
+
+  <div class="results-card" id="resultsCard">
+    <div class="trophy" id="trophyIcon">🏆</div>
+    <div class="results-title" id="resultsTitle">انتهى الاختبار!</div>
+    <div class="results-sub">نتيجتك النهائية</div>
+    <div class="big-score" id="bigScore">0</div>
+    <div class="score-out-of" id="scoreOut">من 0 سؤال</div>
+    <div class="stats-row">
+      <div class="stat-box g"><div class="stat-val" id="statCorrect">0</div><div class="stat-lbl">صحيحة</div></div>
+      <div class="stat-box r"><div class="stat-val" id="statWrong">0</div><div class="stat-lbl">خاطئة</div></div>
+      <div class="stat-box"><div class="stat-val" id="statSkip">0</div><div class="stat-lbl">لم تُجب</div></div>
+    </div>
+    <button class="retry-btn" onclick="restartQuiz()">🔄 أعد الاختبار</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  // ── الفصل الثالث ──
+  { ch: "الفصل الثالث", def: "عيوب في مدى أبعاد الذرات وتسبب تشويه منطقة متمركزه محدودة.", ans: "العيوب النقطية" },
+  { ch: "الفصل الثالث", def: "ينشأ من أنتقال بعض الذرات من مواقعها الأصلية في الشبيكة الى مواقع أخرى على السطح تاركة خلفها فراغات.", ans: "فراغات (عيب شوتكي)" },
+  { ch: "الفصل الثالث", def: "ينشأ من أنتقال بعض الذرات من مواقعها الاصلية إلى مواقع بينية أو خلالية.", ans: "ملأ مواقع بينية (عيب فرنكل)" },
+  { ch: "الفصل الثالث", def: "تنشأ من دخول بعض الذرات من عناصر أخرى داخل الشبيكة.", ans: "الشوائب" },
+  { ch: "الفصل الثالث", def: "ملئ الذرات الغريبه مواقع الذرات الأصليه وتكون الذرات الغريبه كبيرة.", ans: "الشوائب الأحلالية" },
+  { ch: "الفصل الثالث", def: "ملئ الذرات الغريبة مواقع بينية بين الذرات وتكون الذرات الغريبة صغيرة.", ans: "الشوائب البينية" },
+  { ch: "الفصل الثالث", def: "هي نوع من السبائك المتجانسة التي تمتزج مكوناتها أمتزاجاً كاملاً في طور واحد.", ans: "المحاليل الصلبة" },
+  { ch: "الفصل الثالث", def: "يتكون من إتحاد عنصرين أو أكثر من العناصر الكيمياوية وتحتفظ بسماتها لأحتوانها على فلز واحد.", ans: "السبائك الفلزية" },
+  { ch: "الفصل الثالث", def: "تتكون إذا امتزجت مكوناتها في الحالة الصلبة إمتزاجاً كاملاً في طور وحيد.", ans: "السبيكة المتجانسة" },
+  { ch: "الفصل الثالث", def: "يكون هناك مادة مذيبه ومادة مذاب.", ans: "المحاليل الصلبة" },
+  { ch: "الفصل الثالث", def: "حيث تحل ذرات المذاب محل ذرات المذيب وتأخذ مكانها.", ans: "إحلالية (أبدالية)" },
+  { ch: "الفصل الثالث", def: "حيث تدخل ذرات المذاب في مواقع بينية في شبيكة المذيب.", ans: "إقحامية (بينية)" },
+  { ch: "الفصل الثالث", def: "هي أعلى مقدار المذاب التي يمكن ان تذوب في شبيكة المذيب.", ans: "حد الذوبان" },
+  { ch: "الفصل الثالث", def: "تتوزع كل من ذرات المذيب والمذاب عشوائياً في نقاط الشبيكة داخل خلية الوحده.", ans: "محاليل صلبة عشوائية التوزيع" },
+  { ch: "الفصل الثالث", def: "تترتب كل من ذرات المذيب والمذاب بيحدث يحتل كل نوع مواقع معينة في خلية الوحده.", ans: "محاليل صلبة مرتبة التوزيع" },
+  { ch: "الفصل الثالث", def: "هي عندكا يختلف حجم ذرات المذيب كثيراً عن المذاب يتكون محلول صلب إحلالي غير مستقر، والمحلول البيني أكثر أستقراراً.", ans: "المحاليل الصليه البينية" },
+  { ch: "الفصل الثالث", def: "ينشأ في صف كامل من الذرات داخل البلورة بحيث لايكون لها نفس إحداثيات المماثلة لها.", ans: "العيوب الخطية (الانخلاعات)" },
+  { ch: "الفصل الثالث", def: "يتكون عندما يكون أحد المستويات البلورية غير مستمر حتى نهاية البلوره وينقطع عند نقطه.", ans: "الانخلاع الحافي (الحدي)" },
+  { ch: "الفصل الثالث", def: "هو المتجهة اللازم لإكمال الدائرة والذي يحدد مقدار الإنزلاق وإتجاهه.", ans: "متجة برجرز" },
+  { ch: "الفصل الثالث", def: "يحدث عند التأثير على البلوره بقوة قاصة.", ans: "الانخلاع اللولبي" },
+  { ch: "الفصل الثالث", def: "يشترك في تكوين هذا النوع من العيوب مستوى بلوري كامل.", ans: "العيوب المستوية (السطحية)" },
+  { ch: "الفصل الثالث", def: "يعتبر عيباً مستوياً لأن دورة النمط البلوري.", ans: "السطح الخارجي" },
+  { ch: "الفصل الثالث", def: "تعتبر من العيوب حيث لايكون الانتظام البلوري مستمراً من حبيبة إلى أخرى.", ans: "تخوم (حدود) الحبيبات" },
+  { ch: "الفصل الثالث", def: "تنشأ من أختلال في ترتيب مستويات الرص.", ans: "خلل التكويم (الرص)" },
+  { ch: "الفصل الثالث", def: "هي عيوب تنشأ في البلورة اثنا تكوين المادة أو تصنيعها.", ans: "العيوب الحجمية" },
+
+  // ── الفصل الرابع والخامس ──
+  { ch: "الفصل الرابع والخامس", def: "نموذج تصوري يفترض أن الذرات أو الجزيئات ثابتة في مواقع محددة، لكن في الواقع فهي في حركة اهتزازية حرارية.", ans: "لشبيكة البلورية (Lattice)" },
+  { ch: "الفصل الرابع والخامس", def: "هي طاقة اهتزاز E_vib وهي طاقة الشبيكة الساكنة E_static حيث E = E_static + E_vib.", ans: "الطاقة الداخلية لصلب" },
+  { ch: "الفصل الرابع والخامس", def: "أنماط اهتزازية في الشبيكة البلورية تمثل حركة موجية تحمل طاقة كمية، وهي المسؤولة عن التوصيل الحراري، المقاومة، التمدد الحراري، التشتت والامتصاص الضوئي.", ans: "الفونونات (Phonons)" },
+  { ch: "الفصل الرابع والخامس", def: "معدل تغير كمية الحرارة بالنسبة إلى درجة الحرارة: تحت ضغط ثابت Cp، وتحت حجم ثابت Cv.", ans: "السعة الحرارية (Heat Capacity)" },
+  { ch: "الفصل الرابع والخامس", def: "يفترض أن الطاقة لكل ذرة k_BT3، والسعة الحرارية لكل مول: Cv = 3R.", ans: "نموذج ديولونج-بيتي (Dulong-Petit Model)" },
+  { ch: "الفصل الرابع والخامس", def: "يفترض تذبذب الذرات بشكل مستقل بتردد ثابت، وطاقة التذبذب الكمي: E_n = (n + 1/2) ħω.", ans: "نموذج أينشتاين (Einstein Model)" },
+  { ch: "الفصل الرابع والخامس", def: "يفترض وجود توزيع مستمر للترددات نتيجة تفاعل الذرات، ويحسب السعة الحرارية بالتكامل على كل الترددات.", ans: "نموذج ديباي (Debye Model)" },
+  { ch: "الفصل الرابع والخامس", def: "تصنيف المواد: موصلات تنقل التيار بسهولة، شبه موصلات، عوازل لا تنقل التيار.", ans: "الموصلية الكهربائية" },
+  { ch: "الفصل الرابع والخامس", def: "نموذج يفترض أن الإلكترونات في المعدن تتحرك بحرية وكأنها غاز مثالي.", ans: "الإلكترون الحر (Free Electron Theory)" },
+  { ch: "الفصل الرابع والخامس", def: "شدة المجال الكهربائي E الحركية، و μ حيث v_d = μE.", ans: "سرعة الانسياق (Drift Velocity)" },
+  { ch: "الفصل الرابع والخامس", def: "الموصلية النوعية σ كثافة التيار، و J حيث J = σE.", ans: "قانون أوم (Ohm's Law)" },
+  { ch: "الفصل الرابع والخامس", def: "الفيرميونات تتبع إحصاء فيرمي-ديراك (مثل الإلكترونات)، والبوزونات تتبع إحصاء بوز-أينشتاين (مثل الفوتونات).", ans: "الفيرميونات والبوزونات" },
+  { ch: "الفصل الرابع والخامس", def: "أعلى مستوى طاقة يشغله إلكترون عند درجة الصفر المطلق.", ans: "مستوى فيرمي (Fermi Level)" },
+  { ch: "الفصل الرابع والخامس", def: "fFD(E) = 1 / [e^(E - EF)/kT + 1]", ans: "دالة التوزيع فيرمي-ديراك" },
+  { ch: "الفصل الرابع والخامس", def: "يعالج الإلكترون داخل جهد دوري على شكل حاجز مستطيل، ويشرح النطاقات المسموحة والممنوعة للطاقة.", ans: "نموذج كرونيغ-بيني (Kronig-Penney Model)" },
+  { ch: "الفصل الرابع والخامس", def: "التمثيل المقلوب للشبيكة البلورية العادية، تُستخدم لوصف موجات الإلكترونات والفونونات في المواد البلورية.", ans: "الشبكة المقلوبة (Reciprocal Lattice)" },
+  { ch: "الفصل الرابع والخامس", def: "مناطق في الفضاء العكسي تُحدد باستخدام المستويات العمودية المنصفة لأقصر المتجهات من نقطة الأصل.", ans: "مناطق بريلوين (Brillouin Zones)" }
+];
+
+let currentQ = 0;
+let answers = new Array(questions.length).fill(null);
+let attempted = new Array(questions.length).fill(false);
+let score = 0;
+
+function renderOverview() {
+  const ov = document.getElementById('overview');
+  ov.innerHTML = '';
+  questions.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'ov-dot' + (i === currentQ ? ' active' : '') + (attempted[i] ? (answers[i] ? ' correct' : ' wrong') : '');
+    d.textContent = i + 1;
+    d.onclick = () => goTo(i);
+    ov.appendChild(d);
+  });
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  document.getElementById('qNumber').textContent = `السؤال ${currentQ + 1}`;
+  document.getElementById('chapterTag').textContent = q.ch;
+  document.getElementById('defBox').textContent = q.def;
+
+  const inp = document.getElementById('answerInput');
+  inp.value = '';
+  inp.className = 'answer-input';
+  inp.disabled = attempted[currentQ];
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.style.display = 'none';
+
+  const checkBtn = document.getElementById('checkBtn');
+  checkBtn.disabled = attempted[currentQ];
+
+  if (attempted[currentQ]) {
+    if (answers[currentQ]) {
+      inp.value = q.ans;
+      inp.classList.add('correct');
+      showFeedback(true, q.ans);
+    } else {
+      inp.classList.add('wrong');
+      showFeedback(false, q.ans);
+    }
+  }
+
+  document.getElementById('prevBtn').disabled = currentQ === 0;
+  document.getElementById('nextBtn').textContent = currentQ === questions.length - 1 ? 'إنهاء الاختبار ✓' : 'التالي ←';
+
+  const pct = (attempted.filter(Boolean).length / questions.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('qLabel').textContent = `السؤال ${currentQ + 1} من ${questions.length}`;
+  document.getElementById('scoreBadge').textContent = `النقاط: ${score}`;
+
+  renderOverview();
+}
+
+function normalize(str) {
+  return str.trim()
+    .replace(/[أإآا]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+}
+
+function checkAnswer() {
+  if (attempted[currentQ]) return;
+  const inp = document.getElementById('answerInput');
+  const val = inp.value.trim();
+  if (!val) return;
+
+  const correct = normalize(val) === normalize(questions[currentQ].ans);
+  attempted[currentQ] = true;
+  answers[currentQ] = correct;
+  if (correct) score++;
+
+  inp.classList.add(correct ? 'correct' : 'wrong');
+  inp.disabled = true;
+  document.getElementById('checkBtn').disabled = true;
+  showFeedback(correct, questions[currentQ].ans);
+
+  const pct = (attempted.filter(Boolean).length / questions.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('scoreBadge').textContent = `النقاط: ${score}`;
+  renderOverview();
+}
+
+function showFeedback(correct, rightAns) {
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback ' + (correct ? 'correct' : 'wrong');
+  fb.style.display = 'flex';
+  fb.innerHTML = correct
+    ? '✅ أحسنت! إجابة صحيحة'
+    : `❌ الإجابة الصحيحة: <strong style="margin-right:6px">${rightAns}</strong>`;
+}
+
+function goTo(i) {
+  if (i < 0 || i >= questions.length) return;
+  currentQ = i;
+  renderQuestion();
+}
+
+function goNext() {
+  if (currentQ === questions.length - 1) showResults();
+  else goTo(currentQ + 1);
+}
+
+function showResults() {
+  document.getElementById('quizCard').style.display = 'none';
+  document.getElementById('overview').style.display = 'none';
+  const res = document.getElementById('resultsCard');
+  res.style.display = 'block';
+
+  const correct = answers.filter(a => a === true).length;
+  const wrong   = answers.filter(a => a === false).length;
+  const skipped = attempted.filter(a => !a).length;
+  const pct = Math.round((correct / questions.length) * 100);
+
+  document.getElementById('bigScore').textContent = pct + '%';
+  document.getElementById('scoreOut').textContent = `${correct} صحيحة من ${questions.length} سؤال`;
+  document.getElementById('statCorrect').textContent = correct;
+  document.getElementById('statWrong').textContent = wrong;
+  document.getElementById('statSkip').textContent = skipped;
+
+  let trophy = '🏆', title = 'ممتاز!';
+  if (pct < 50)       { trophy = '📚'; title = 'تحتاج مراجعة أكثر'; }
+  else if (pct < 70)  { trophy = '👍'; title = 'جيد، استمر!'; }
+  else if (pct < 90)  { trophy = '🌟'; title = 'جيد جداً!'; }
+  document.getElementById('trophyIcon').textContent = trophy;
+  document.getElementById('resultsTitle').textContent = title;
+}
+
+function restartQuiz() {
+  currentQ = 0;
+  answers = new Array(questions.length).fill(null);
+  attempted = new Array(questions.length).fill(false);
+  score = 0;
+  document.getElementById('quizCard').style.display = 'block';
+  document.getElementById('overview').style.display = 'flex';
+  document.getElementById('resultsCard').style.display = 'none';
+  renderQuestion();
+}
+
+document.getElementById('answerInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') checkAnswer();
+});
+
+renderQuestion();
+</script>
+</body>
+</html>
